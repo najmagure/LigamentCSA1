@@ -121,3 +121,12 @@ title('DIC Strain vs Acumen Strain')
 legend('DIC','Acumen')
 grid on
 
+%%Currently stretches/compresses DIC Data to fit the number of frames
+%%into set test duration, need to have it either assign time based on set 0
+%%and then align frames to frequency(prob best) or just change it in the
+%%file.
+%Need to do the same to Acumen it currently works using time data from
+%acumen file
+%Need to also be able to set intial distance based on the frame/time used
+%to differentiate each test but might not have to code for it if I choose
+%the starting frame from the beginning
