@@ -40,28 +40,41 @@ distance = sqrt( ...
     (xIns - xOrg).^2 + ...
     (yIns - yOrg).^2 + ...
     (zIns - zOrg).^2 );
+%User Input
+
+answer = inputdlg( ...
+    {'Reference Frame (T = 0)', ...
+    'Last Frame to Analyze', ...
+    'DIC Frequency (Hz)', ...
+    'Acumen Resampling Frequency (Hz)'}, ...
+    'Analysis Settings', ...
+    [1 50]);
+
+refFrame = str2double(answer{1});
+endFrame = str2double(answer{2});
+dicFs = str2double(answer{3});
+targetFs = str2double(answer{4});
+
+%Setting range for DIC
+distance = distance(refFrame:endFrame);
 
 %Initial Distance L0
 
 L0 = distance(1);
 
-fprintf('Initial Length (L0) = %.4f mm\n',L0);
-
-%DIC Displacement
+fprintf('\nReference Length (L0) = %.4f mm\n',L0);
+%DIC Displacement & Strain
 
 dicDisplacement = distance - L0;
-
-%DIC Strain
 
 dicStrain = dicDisplacement ./ L0;
 
 %DIC Time Vector
 
-duration = input('Enter DIC test duration (seconds): ');
 
 nFrames = length(distance);
 
-dicTime = linspace(0,duration,nFrames);
+dicTime = (0:nFrames-1)'/dicFs;
 
 
 %Select Acumen File to upload
@@ -79,17 +92,18 @@ ACFile = fullfile(pathAC,fileAC);
 
 ACTable = readtable(ACFile);
 
+disp('Available Acumen Columns:')
 disp(ACTable.Properties.VariableNames)
 
-acTime = ACTable.Time;
+% Modify if needed
+
 acDisp = ACTable.AxialDisplacement;
 acForce = ACTable.AxialForce;
+
 
 %Resampling
 
 originalFs = 100;
-
-targetFs = input('Enter desired resampling frequency (Hz): ');
 
 [p,q] = rat(targetFs/originalFs);
 
@@ -98,8 +112,7 @@ forceResampled = resample(acForce,p,q);
 
 %Time Vector
 
-timeResampled = acTime(1) + ...
-    (0:length(dispResampled)-1)'/targetFs;
+timeResampled = (0:length(dispResampled)-1)'/targetFs;
 
 %Calculate Acumen strain
 acumenStrain = dispResampled ./ L0;
